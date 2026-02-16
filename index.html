@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spam Link Detection Tool</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #1e3c72, #2a5298);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+    }
+
+    .container {
+        background: #ffffff;
+        padding: 30px;
+        border-radius: 12px;
+        width: 400px;
+        text-align: center;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    h2 {
+        margin-bottom: 20px;
+        color: #333;
+    }
+
+    input {
+        width: 90%;
+        padding: 10px;
+        margin-bottom: 15px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        font-size: 14px;
+    }
+
+    button {
+        padding: 10px 20px;
+        background-color: #2a5298;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+    }
+
+    button:hover {
+        background-color: #1e3c72;
+    }
+
+    #result {
+        margin-top: 15px;
+        font-weight: bold;
+        font-size: 15px;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>🔐 Spam Link Detection</h2>
+    <input type="text" id="urlInput" placeholder="Enter URL here">
+    <br>
+    <button onclick="checkURL()">Check Link</button>
+    <div id="result"></div>
+</div>
+
+<script>
+function checkURL() {
+    let url = document.getElementById("urlInput").value.trim();
+    let result = document.getElementById("result");
+
+    if (!url) {
+        result.innerHTML = "❌ Please enter a URL.";
+        result.style.color = "red";
+        return;
+    }
+
+    let spamScore = 0;
+
+    // Check HTTPS
+    if (!url.startsWith("https://")) {
+        spamScore += 2;
+    }
+
+    // Suspicious keywords
+    let suspiciousWords = ["login", "verify", "bank", "free", "win", "urgent", "claim", "update", "password"];
+    suspiciousWords.forEach(word => {
+        if (url.toLowerCase().includes(word)) {
+            spamScore += 1;
+        }
+    });
+
+    // Check IP address pattern
+    let ipPattern = /https?:\/\/\d+\.\d+\.\d+\.\d+/;
+    if (ipPattern.test(url)) {
+        spamScore += 3;
+    }
+
+    // Check excessive subdomains
+    let domainParts = url.split(".");
+    if (domainParts.length > 4) {
+        spamScore += 2;
+    }
+
+    // Check URL length (very long URLs can be suspicious)
+    if (url.length > 75) {
+        spamScore += 1;
+    }
+
+    // Final Risk Decision
+    if (spamScore >= 6) {
+        result.innerHTML = "⚠️ High Risk: This link is likely spam or phishing!";
+        result.style.color = "red";
+    } else if (spamScore >= 3) {
+        result.innerHTML = "⚠️ Medium Risk: This link looks suspicious.";
+        result.style.color = "orange";
+    } else {
+        result.innerHTML = "✅ Low Risk: Link appears safe.";
+        result.style.color = "green";
+    }
+}
+</script>
+
+</body>
+</html>
